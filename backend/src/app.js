@@ -4,6 +4,7 @@ const helmet = require('helmet');
 const morgan = require('morgan');
 const { env } = require('./config/env');
 const routes = require('./routes');
+const ApiError = require('./utils/ApiError');
 const { sanitizeInput } = require('./utils/sanitize');
 const { apiLimiter } = require('./middleware/rateLimit');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
@@ -26,7 +27,7 @@ function createApp() {
         if (env.corsOrigins.includes(normalized)) {
           return callback(null, true);
         }
-        return callback(new Error(`Origin ${origin} is not allowed by CORS`));
+        return callback(new ApiError(403, `Origin ${origin} is not allowed by CORS`));
       },
       credentials: true,
       methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
